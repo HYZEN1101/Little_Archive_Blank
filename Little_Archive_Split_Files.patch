@@ -1,0 +1,425 @@
+From 5cb1711f51a3b0153deabca60700484eff772817 Mon Sep 17 00:00:00 2001
+From: Patch Builder <patch@example.invalid>
+Date: Sat, 5 Dec 2026 17:26:53 +0000
+Subject: [PATCH] Split Little Archive into separate files
+
+---
+ .gitignore            |  16 +++++
+ README.md             |  47 ++++++++++++++
+ README.txt            |  11 ----
+ assets/css/styles.css |  12 ++++
+ assets/js/app.js      | 126 ++++++++++++++++++++++++++++++++++++
+ index.html            | 144 +-----------------------------------------
+ 6 files changed, 203 insertions(+), 153 deletions(-)
+ create mode 100644 .gitignore
+ create mode 100644 README.md
+ delete mode 100644 README.txt
+ create mode 100644 assets/css/styles.css
+ create mode 100644 assets/js/app.js
+
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 0000000..d91f684
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1,16 @@
++# OS files
++.DS_Store
++Thumbs.db
++desktop.ini
++
++# Editor settings
++.vscode/
++.idea/
++
++# Local exports and personal data
++*.zip
++*.txt
++!README.txt
++chat.*
++exports/
++private/
+diff --git a/README.md b/README.md
+new file mode 100644
+index 0000000..e453481
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,47 @@
++# Little Archive
++
++A lightweight, browser-based diary for revisiting WhatsApp conversations as daily chapters.
++
++## Getting started
++
++1. Download or clone this repository.
++2. Open `index.html` in a modern browser.
++3. Select **Import another chat** and choose a WhatsApp `.zip` export or its `.txt` chat file.
++
++No build tools or package installation are required. ZIP importing loads JSZip 3.10.1 from cdnjs, so ZIP files require an internet connection. TXT importing works without that library.
++
++## Project structure
++
++```text
++Little_Archive_Blank/
++├── index.html
++├── assets/
++│   ├── css/
++│   │   └── styles.css
++│   └── js/
++│       └── app.js
++├── README.md
++└── .gitignore
++```
++
++## Privacy
++
++The app parses imported chat text in your browser and does not send it to an application server. Notes and bookmarks are stored in the browser's local storage on the current device/browser. If you use a browser extension, a modified copy of this app, or a third-party hosting/service layer, their behavior may differ. ZIP support loads the JSZip library from cdnjs; this means the browser contacts that CDN to download the library, not to upload your chat.
++
++**Important:** local storage is not encrypted. Anyone with access to the same browser profile may be able to access locally saved notes and bookmarks. Clearing browser data may remove them.
++
++## Current import support
++
++- WhatsApp `.txt` exports
++- WhatsApp `.zip` exports containing a `.txt` or `.md` transcript
++- Daily chapter grouping, message search, bookmarks, and per-day notes
++
++Media files inside ZIP exports are not yet displayed or linked to messages.
++
++## Development
++
++This is a static HTML/CSS/JavaScript project. Edit the files directly and refresh the browser. No build step is needed.
++
++## License
++
++No license has been specified yet. Until one is added, do not assume that the project is licensed for reuse or redistribution.
+diff --git a/README.txt b/README.txt
+deleted file mode 100644
+index 7a1d391..0000000
+--- a/README.txt
++++ /dev/null
+@@ -1,11 +0,0 @@
+-Little Archive — Blank Shareable Version
+-
+-This is a blank copy of Little Archive. It contains no preloaded conversations or personal chat messages.
+-
+-How to use it:
+-1. Open index.html in a modern browser.
+-2. Click “Import another chat”.
+-3. Select your own WhatsApp export ZIP, or extract chat.txt from the ZIP and select the TXT file.
+-4. The app parses the file locally in your browser; it does not upload the conversation to a server. ZIP import uses JSZip from a CDN and therefore needs an internet connection. TXT import works without that helper.
+-
+-Important: notes and bookmarks are stored in the browser's local storage on that device/browser. This folder does not include any chat export.
+diff --git a/assets/css/styles.css b/assets/css/styles.css
+new file mode 100644
+index 0000000..098b895
+--- /dev/null
++++ b/assets/css/styles.css
+@@ -0,0 +1,12 @@
++:root{--paper:#f7f3eb;--paper2:#fffdf8;--ink:#292b29;--muted:#85857c;--line:#e6dfd2;--accent:#617b69;--accent2:#dce7dc;--bubble:#fffdf8;--mine:#e5eee3;--shadow:0 8px 28px #43351b0a}
++*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
++button,input,textarea{font:inherit}button{cursor:pointer}.app{min-height:100vh;display:grid;grid-template-columns:290px minmax(0,1fr)}
++.sidebar{height:100vh;position:sticky;top:0;overflow:auto;padding:25px 18px;background:#f0eadf;border-right:1px solid var(--line)}
++.brand{display:flex;gap:11px;align-items:center;margin:0 4px 22px}.brandmark{width:39px;height:39px;border-radius:13px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:20px}.brand h1{font-family:Georgia,serif;font-weight:500;font-size:23px;margin:0}.brand p{margin:3px 0 0;color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
++.import{display:flex;gap:8px;align-items:center;justify-content:center;width:100%;padding:12px;border:1px solid #c9d3c7;background:var(--paper2);color:var(--accent);border-radius:12px;font-weight:650;margin-bottom:10px}.import:hover{background:var(--accent2)}.import input{display:none}.hint{font-size:11px;color:var(--muted);line-height:1.5;margin:0 4px 22px}
++.sidehead{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:750;margin:20px 7px 9px}.chapter-list{display:flex;flex-direction:column;gap:4px}.chapter{border:0;text-align:left;padding:10px 11px;background:transparent;border-radius:10px;color:var(--ink);display:flex;gap:10px;align-items:center}.chapter:hover{background:#e7e0d4}.chapter.active{background:#dfe8dd}.cal{width:34px;min-width:34px;height:39px;background:#fffaf1;border:1px solid var(--line);border-radius:8px;text-align:center;display:flex;flex-direction:column;justify-content:center;font-size:9px;color:var(--muted);text-transform:uppercase}.cal b{font-size:16px;color:var(--ink);line-height:1.2}.chapter .cinfo{min-width:0;flex:1}.chapter strong{font-size:12px;display:block;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chapter small{font-size:10px;color:var(--muted)}.chapter .dot{width:5px;height:5px;background:var(--accent);border-radius:50%}
++.main{min-width:0;max-width:1100px;width:100%;margin:0 auto;padding:36px clamp(18px,5vw,72px) 70px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:37px}.eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:.16em;color:var(--accent);font-weight:800}.topbar .right{display:flex;align-items:center;gap:9px}.iconbtn{border:1px solid var(--line);background:var(--paper2);border-radius:10px;width:39px;height:39px;color:var(--muted)}.searchbox{width:min(290px,35vw);padding:10px 12px;border:1px solid var(--line);background:var(--paper2);border-radius:10px;outline:none;font-size:12px}.searchbox:focus,textarea:focus{border-color:#9eb29e;box-shadow:0 0 0 3px #617b6914}
++.chapter-head{max-width:710px;margin:0 auto 28px;padding-bottom:25px;border-bottom:1px solid var(--line)}.chapter-head h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.035em;font-size:clamp(31px,4vw,47px);line-height:1.08;margin:10px 0 12px}.subtitle{color:var(--muted);font-size:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.subtitle span{width:3px;height:3px;border-radius:50%;background:#b3aa9b}.chapter-nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px}.navbtn{border:1px solid var(--line);border-radius:9px;background:var(--paper2);padding:9px 12px;font-size:11px;color:#65695f}.navbtn:disabled{opacity:.35;cursor:default}
++.messages{max-width:710px;margin:0 auto;display:flex;flex-direction:column;gap:8px}.msg{max-width:83%;display:flex;flex-direction:column;align-self:flex-start;min-width:90px}.msg.mine{align-self:flex-end}.sender{font-size:10px;font-weight:750;color:var(--accent);margin:0 0 4px 9px}.bubble{background:var(--bubble);border:1px solid #ece6db;border-radius:3px 14px 14px 14px;padding:10px 12px;box-shadow:0 2px 4px #392b1205;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.62}.mine .bubble{background:var(--mine);border-color:#dce6d8;border-radius:14px 3px 14px 14px}.msgfoot{display:flex;justify-content:flex-end;align-items:center;gap:7px;color:#a09b90;font-size:9px;margin:4px 4px 0}.bookmark{border:0;background:transparent;color:#a09b90;padding:0;font-size:14px;line-height:1}.bookmark.saved{color:#b07b3c}.system{align-self:center;max-width:90%;background:#ebe5d9;border-radius:9px;padding:7px 11px;text-align:center;font-size:10px;color:#77746b;white-space:pre-wrap}
++.empty{max-width:710px;margin:0 auto;padding:50px 20px;text-align:center;color:var(--muted)}.empty h3{font-family:Georgia,serif;font-size:25px;font-weight:400;color:var(--ink)}.notes{max-width:710px;margin:36px auto 0;border-top:1px solid var(--line);padding-top:22px}.notes label{font-size:11px;font-weight:750;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}.notes p{font-size:11px;color:var(--muted);margin:6px 0 12px}.notes textarea{width:100%;min-height:95px;resize:vertical;background:#fffcf5;border:1px solid var(--line);border-radius:11px;padding:12px;font-size:12px;line-height:1.6;outline:none}.note-status{font-size:10px;color:var(--muted);text-align:right;margin-top:5px}.footer{text-align:center;font-size:10px;color:#a39c8e;margin-top:40px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2d3b31;color:white;padding:11px 16px;border-radius:10px;font-size:12px;box-shadow:var(--shadow);display:none;z-index:10}
++@media(max-width:760px){.app{grid-template-columns:1fr}.sidebar{position:relative;height:auto;max-height:none;border-right:0;border-bottom:1px solid var(--line);padding:15px}.brand{margin-bottom:14px}.hint{margin-bottom:8px}.sidehead{margin-top:12px}.chapter-list{flex-direction:row;overflow-x:auto;padding-bottom:6px}.chapter{min-width:175px}.main{padding:24px 15px 50px}.topbar{margin-bottom:25px}.searchbox{width:min(55vw,240px)}.msg{max-width:92%}.chapter-head h2{font-size:34px}}
+diff --git a/assets/js/app.js b/assets/js/app.js
+new file mode 100644
+index 0000000..eaa58aa
+--- /dev/null
++++ b/assets/js/app.js
+@@ -0,0 +1,126 @@
++const bundledMessages = [];
++let messages = [];
++let days = [];
++let activeDate = null;
++let searchTerm = '';
++const $ = id => document.getElementById(id);
++const escapeHTML = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
++function parseDate(raw) {
++  let d = new Date(raw);
++  return isNaN(d) ? null : d;
++}
++function parseWhatsApp(text) {
++  const lines = text.replace(/^\uFEFF/,'').split(/\r?\n/);
++  const out=[]; let cur=null;
++  // Common WhatsApp exports: [8/18/26, 9:43 PM] Sender: message
++  const re=/^\[?(\d{1,4}[\/.-]\d{1,2}[\/.-]\d{1,4}),?\s+(\d{1,2}:\d{2}(?::\d{2})?\s?(?:AM|PM|am|pm))\]?\s(.*)$/;
++  for(const line of lines){
++    const m=line.match(re);
++    if(m){
++      if(cur) out.push(cur);
++      const datePart=m[1].replace(/[.-]/g,'/'), timePart=m[2].toUpperCase().replace(/\s+/g,' ').trim();
++      let dt=null;
++      const parts=datePart.split('/').map(Number);
++      if(parts[0]>31) dt=new Date(parts[0],parts[1]-1,parts[2]);
++      else if(parts[2]>31) dt=new Date(parts[2],parts[0]-1,parts[1]);
++      else { let y=parts[2]; if(y<100)y+=2000; dt=new Date(y,parts[0]-1,parts[1]); }
++      const iso=!isNaN(dt)?`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`:datePart;
++      let rest=m[3], sender='System', body=rest;
++      // WhatsApp system messages don't have a sender colon; keep them as system entries.
++      const colon=rest.indexOf(': ');
++      if(colon>0){sender=rest.slice(0,colon);body=rest.slice(colon+2);}
++      let time=timePart.replace(/:\d{2}\s/,' '); // remove seconds when present
++      cur={date:iso,time,sender,text:body};
++    } else if(cur) cur.text += '\n'+line;
++  }
++  if(cur)out.push(cur);
++  return out;
++}
++function prettyDate(iso, options={weekday:'long',month:'long',day:'numeric',year:'numeric'}) {
++ const [y,m,d]=iso.split('-').map(Number);
++ return new Date(y,m-1,d).toLocaleDateString(undefined,options);
++}
++function groupDays() {
++ const map=new Map();
++ for(const m of messages){if(!map.has(m.date))map.set(m.date,[]);map.get(m.date).push(m);}
++ days=[...map.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([date,items])=>({date,items}));
++}
++function toast(s){const el=$('toast');el.textContent=s;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2600);}
++function key(date){return 'little-archive-note:'+date;}
++function isBookmarked(m,i){try{return localStorage.getItem('little-archive-bookmark:'+m.date+':'+m.time+':'+m.sender+':'+m.text.slice(0,45))==='1'}catch{return false}}
++function bookmarkKey(m){return 'little-archive-bookmark:'+m.date+':'+m.time+':'+m.sender+':'+m.text.slice(0,45)}
++function renderChapters(){
++ $('dayCount').textContent=`· ${days.length}`;
++ const filtered=days.filter(d=>!searchTerm||d.items.some(m=>(m.text+' '+m.sender).toLowerCase().includes(searchTerm)));
++ $('chapters').innerHTML=filtered.map(d=>{
++ const dt=new Date(...d.date.split('-').map((n,i)=>i===1?Number(n)-1:Number(n)));
++ return `<button class="chapter ${d.date===activeDate?'active':''}" data-date="${d.date}"><span class="cal"><b>${dt.getDate()}</b>${dt.toLocaleDateString(undefined,{month:'short'})}</span><span class="cinfo"><strong>${escapeHTML(prettyDate(d.date,{weekday:'short',month:'short',day:'numeric'}))}</strong><small>${d.items.length} messages</small></span>${d.date===activeDate?'<span class="dot"></span>':''}</button>`;
++ }).join('');
++ $('chapters').querySelectorAll('[data-date]').forEach(b=>b.addEventListener('click',()=>{activeDate=b.dataset.date;render();}));
++}
++function render(){
++ renderChapters();
++ const day=days.find(d=>d.date===activeDate);
++ if(!day){const emptyTitle=messages.length?'No matching messages':'Your story starts here';const emptyText=messages.length?'Try a different search term or clear your search.':'Import your own WhatsApp chat ZIP or chat TXT using the button on the left. Your messages will appear here as daily chapters.';$('content').innerHTML=`<div class="empty"><h3>${emptyTitle}</h3><p>${emptyText}</p><p style="margin-top:18px;font-size:11px">Choose <strong>Import another chat</strong> to get started.</p></div>`;return;}
++ const index=days.findIndex(d=>d.date===activeDate);
++ const shown=day.items.map((m,i)=>({...m,originalIndex:i})).filter(m=>!searchTerm||(m.text+' '+m.sender).toLowerCase().includes(searchTerm));
++ const n=day.items.length;
++ let body=`<header class="chapter-head"><div class="eyebrow">Chapter ${String(index+1).padStart(2,'0')} · ${prettyDate(activeDate,{month:'long',year:'numeric'})}</div><h2>${escapeHTML(prettyDate(activeDate))}</h2><div class="subtitle">${n} messages <span></span>${new Set(day.items.map(m=>m.sender).filter(s=>s!=='System')).size} participants <span></span>${searchTerm?`${shown.length} matches`: 'In the order they happened'}</div><div class="chapter-nav"><button class="navbtn" id="prev" ${index===0?'disabled':''}>← Previous day</button><button class="navbtn" id="next" ${index===days.length-1?'disabled':''}>Next day →</button></div></header>`;
++ if(!shown.length) body+='<div class="empty"><p>No messages on this day match your search.</p></div>';
++ else {
++ body+='<div class="messages">';
++ for(const m of shown){
++   if(m.sender==='System'){
++     body+=`<div class="system">${escapeHTML(m.text)}</div>`;continue;
++   }
++   const mine=/^(You|Me)$/i.test(m.sender);
++   const saved=isBookmarked(m,m.originalIndex);
++   body+=`<article class="msg ${mine?'mine':''}"><div class="sender">${escapeHTML(m.sender)}</div><div class="bubble">${escapeHTML(m.text)}</div><div class="msgfoot"><button class="bookmark ${saved?'saved':''}" title="${saved?'Remove bookmark':'Bookmark message'}" data-bookmark="${m.originalIndex}">${saved?'★':'☆'}</button><span>${escapeHTML(m.time)}</span></div></article>`;
++ }
++ body+='</div>';
++ }
++ body+=`<section class="notes"><label for="dayNote">A note to yourself</label><p>Private reflections for this day, saved only in this browser.</p><textarea id="dayNote" placeholder="What do you want to remember about this day?"></textarea><div class="note-status" id="noteStatus">Saved locally on this device</div></section>`;
++ $('content').innerHTML=body;
++ $('prev')?.addEventListener('click',()=>{activeDate=days[index-1].date;render();window.scrollTo(0,0)});
++ $('next')?.addEventListener('click',()=>{activeDate=days[index+1].date;render();window.scrollTo(0,0)});
++ $('content').querySelectorAll('[data-bookmark]').forEach(b=>b.addEventListener('click',()=>{
++   const m=day.items[Number(b.dataset.bookmark)],k=bookmarkKey(m);
++   try{if(localStorage.getItem(k)==='1'){localStorage.removeItem(k);toast('Bookmark removed');}else{localStorage.setItem(k,'1');toast('Message bookmarked');}render();}
++   catch{toast('Browser storage is unavailable');}
++ }));
++ const note=$('dayNote');
++ try{note.value=localStorage.getItem(key(activeDate))||'';}catch{}
++ note.addEventListener('input',()=>{try{localStorage.setItem(key(activeDate),note.value);$('noteStatus').textContent='Saved just now';}catch{$('noteStatus').textContent='Could not save note in this browser';}});
++}
++function loadMessages(newMessages,name){
++ if(!newMessages.length){toast('No messages found in that file. Try the WhatsApp chat.txt export.');return;}
++ messages=newMessages;groupDays();activeDate=days[0]?.date;searchTerm='';$('search').value='';render();toast(`Imported ${messages.length.toLocaleString()} messages from ${name}`);
++}
++$('search').addEventListener('input',e=>{searchTerm=e.target.value.trim().toLowerCase();renderChapters();const d=days.find(d=>d.date===activeDate);if(searchTerm&&d&&!d.items.some(m=>(m.text+' '+m.sender).toLowerCase().includes(searchTerm))){const first=days.find(d=>d.items.some(m=>(m.text+' '+m.sender).toLowerCase().includes(searchTerm)));if(first)activeDate=first.date;}render();});
++$('clearSearch').addEventListener('click',()=>{$('search').value='';searchTerm='';render();});
++$('fileInput').addEventListener('change',async e=>{
++ const file=e.target.files[0];if(!file)return;
++ try{
++  if(file.name.toLowerCase().endsWith('.txt')){loadMessages(parseWhatsApp(await file.text()),file.name);}
++  else if(file.name.toLowerCase().endsWith('.zip')){
++   if(!window.JSZip){toast('ZIP support needs an internet connection to load its helper. Try extracting chat.txt and importing it.');return;}
++   const zip=await JSZip.loadAsync(file);
++   const entries=Object.values(zip.files).filter(f=>!f.dir&&/\.(txt|md)$/i.test(f.name));
++   if(!entries.length){toast('Could not find a .txt or .md chat export inside this ZIP.');return;}
++   const preferred=entries.find(f=>/chat\.txt$/i.test(f.name))||entries.find(f=>/chat\.md$/i.test(f.name))||entries[0];
++   let text=await preferred.async('string');
++   if(preferred.name.toLowerCase().endsWith('.md')) {
++    // Markdown export: parse date headings and sender/time lines, preserving body text.
++    const lines=text.split(/\r?\n/),out=[];let date='',cur=null;
++    const heading=/^##\s+([A-Za-z]+\s+\d{1,2},\s+\d{4})/;
++    const row=/^\[(\d{1,2}:\d{2}\s?[APMapm]{2})\]\s+(?:\*\*(.+?):\*\*\s*)?(.*)$/;
++    for(const line of lines){const h=line.match(heading);if(h){if(cur)out.push(cur);cur=null;date=new Date(h[1]).toISOString().slice(0,10);continue;}
++     const r=line.match(row);if(r){if(cur)out.push(cur);cur={date,time:r[1],sender:r[2]||'System',text:r[3]||''};}
++     else if(cur&&line.trim()&&!/^---+$/.test(line)&&!/^>\s/.test(line))cur.text+=(cur.text?'\n':'')+line.replace(/^\s*/,'').replace(/\*\*/g,'').replace(/^>\s?/,'').replace(/^_\s*|\s*_$/g,'');
++    }if(cur)out.push(cur);loadMessages(out,preferred.name);
++   } else loadMessages(parseWhatsApp(text),preferred.name);
++  }else toast('Please choose a WhatsApp ZIP or TXT export.');
++ }catch(err){console.error(err);toast('Could not read that file. Check that it is a WhatsApp export ZIP.');}
++ e.target.value='';
++});
++groupDays();activeDate=days[0]?.date;render();
+diff --git a/index.html b/index.html
+index 3d2daa6..652b7a7 100644
+--- a/index.html
++++ b/index.html
+@@ -3,20 +3,7 @@
+ <head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Little Archive — a conversation diary</title>
+-<style>
+-:root{--paper:#f7f3eb;--paper2:#fffdf8;--ink:#292b29;--muted:#85857c;--line:#e6dfd2;--accent:#617b69;--accent2:#dce7dc;--bubble:#fffdf8;--mine:#e5eee3;--shadow:0 8px 28px #43351b0a}
+-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+-button,input,textarea{font:inherit}button{cursor:pointer}.app{min-height:100vh;display:grid;grid-template-columns:290px minmax(0,1fr)}
+-.sidebar{height:100vh;position:sticky;top:0;overflow:auto;padding:25px 18px;background:#f0eadf;border-right:1px solid var(--line)}
+-.brand{display:flex;gap:11px;align-items:center;margin:0 4px 22px}.brandmark{width:39px;height:39px;border-radius:13px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:20px}.brand h1{font-family:Georgia,serif;font-weight:500;font-size:23px;margin:0}.brand p{margin:3px 0 0;color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+-.import{display:flex;gap:8px;align-items:center;justify-content:center;width:100%;padding:12px;border:1px solid #c9d3c7;background:var(--paper2);color:var(--accent);border-radius:12px;font-weight:650;margin-bottom:10px}.import:hover{background:var(--accent2)}.import input{display:none}.hint{font-size:11px;color:var(--muted);line-height:1.5;margin:0 4px 22px}
+-.sidehead{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:750;margin:20px 7px 9px}.chapter-list{display:flex;flex-direction:column;gap:4px}.chapter{border:0;text-align:left;padding:10px 11px;background:transparent;border-radius:10px;color:var(--ink);display:flex;gap:10px;align-items:center}.chapter:hover{background:#e7e0d4}.chapter.active{background:#dfe8dd}.cal{width:34px;min-width:34px;height:39px;background:#fffaf1;border:1px solid var(--line);border-radius:8px;text-align:center;display:flex;flex-direction:column;justify-content:center;font-size:9px;color:var(--muted);text-transform:uppercase}.cal b{font-size:16px;color:var(--ink);line-height:1.2}.chapter .cinfo{min-width:0;flex:1}.chapter strong{font-size:12px;display:block;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chapter small{font-size:10px;color:var(--muted)}.chapter .dot{width:5px;height:5px;background:var(--accent);border-radius:50%}
+-.main{min-width:0;max-width:1100px;width:100%;margin:0 auto;padding:36px clamp(18px,5vw,72px) 70px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:37px}.eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:.16em;color:var(--accent);font-weight:800}.topbar .right{display:flex;align-items:center;gap:9px}.iconbtn{border:1px solid var(--line);background:var(--paper2);border-radius:10px;width:39px;height:39px;color:var(--muted)}.searchbox{width:min(290px,35vw);padding:10px 12px;border:1px solid var(--line);background:var(--paper2);border-radius:10px;outline:none;font-size:12px}.searchbox:focus,textarea:focus{border-color:#9eb29e;box-shadow:0 0 0 3px #617b6914}
+-.chapter-head{max-width:710px;margin:0 auto 28px;padding-bottom:25px;border-bottom:1px solid var(--line)}.chapter-head h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.035em;font-size:clamp(31px,4vw,47px);line-height:1.08;margin:10px 0 12px}.subtitle{color:var(--muted);font-size:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.subtitle span{width:3px;height:3px;border-radius:50%;background:#b3aa9b}.chapter-nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px}.navbtn{border:1px solid var(--line);border-radius:9px;background:var(--paper2);padding:9px 12px;font-size:11px;color:#65695f}.navbtn:disabled{opacity:.35;cursor:default}
+-.messages{max-width:710px;margin:0 auto;display:flex;flex-direction:column;gap:8px}.msg{max-width:83%;display:flex;flex-direction:column;align-self:flex-start;min-width:90px}.msg.mine{align-self:flex-end}.sender{font-size:10px;font-weight:750;color:var(--accent);margin:0 0 4px 9px}.bubble{background:var(--bubble);border:1px solid #ece6db;border-radius:3px 14px 14px 14px;padding:10px 12px;box-shadow:0 2px 4px #392b1205;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.62}.mine .bubble{background:var(--mine);border-color:#dce6d8;border-radius:14px 3px 14px 14px}.msgfoot{display:flex;justify-content:flex-end;align-items:center;gap:7px;color:#a09b90;font-size:9px;margin:4px 4px 0}.bookmark{border:0;background:transparent;color:#a09b90;padding:0;font-size:14px;line-height:1}.bookmark.saved{color:#b07b3c}.system{align-self:center;max-width:90%;background:#ebe5d9;border-radius:9px;padding:7px 11px;text-align:center;font-size:10px;color:#77746b;white-space:pre-wrap}
+-.empty{max-width:710px;margin:0 auto;padding:50px 20px;text-align:center;color:var(--muted)}.empty h3{font-family:Georgia,serif;font-size:25px;font-weight:400;color:var(--ink)}.notes{max-width:710px;margin:36px auto 0;border-top:1px solid var(--line);padding-top:22px}.notes label{font-size:11px;font-weight:750;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}.notes p{font-size:11px;color:var(--muted);margin:6px 0 12px}.notes textarea{width:100%;min-height:95px;resize:vertical;background:#fffcf5;border:1px solid var(--line);border-radius:11px;padding:12px;font-size:12px;line-height:1.6;outline:none}.note-status{font-size:10px;color:var(--muted);text-align:right;margin-top:5px}.footer{text-align:center;font-size:10px;color:#a39c8e;margin-top:40px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2d3b31;color:white;padding:11px 16px;border-radius:10px;font-size:12px;box-shadow:var(--shadow);display:none;z-index:10}
+-@media(max-width:760px){.app{grid-template-columns:1fr}.sidebar{position:relative;height:auto;max-height:none;border-right:0;border-bottom:1px solid var(--line);padding:15px}.brand{margin-bottom:14px}.hint{margin-bottom:8px}.sidehead{margin-top:12px}.chapter-list{flex-direction:row;overflow-x:auto;padding-bottom:6px}.chapter{min-width:175px}.main{padding:24px 15px 50px}.topbar{margin-bottom:25px}.searchbox{width:min(55vw,240px)}.msg{max-width:92%}.chapter-head h2{font-size:34px}}
+-</style>
++<link rel="stylesheet" href="assets/css/styles.css">
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+ </head>
+ <body>
+@@ -35,132 +22,5 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{min-height:100vh;d
+ </main>
+ </div>
+ <div class="toast" id="toast"></div>
+-<script>
+-const bundledMessages = [];
+-let messages = [];
+-let days = [];
+-let activeDate = null;
+-let searchTerm = '';
+-const $ = id => document.getElementById(id);
+-const escapeHTML = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+-function parseDate(raw) {
+-  let d = new Date(raw);
+-  return isNaN(d) ? null : d;
+-}
+-function parseWhatsApp(text) {
+-  const lines = text.replace(/^\uFEFF/,'').split(/\r?\n/);
+-  const out=[]; let cur=null;
+-  // Common WhatsApp exports: [8/18/26, 9:43 PM] Sender: message
+-  const re=/^\[?(\d{1,4}[\/.-]\d{1,2}[\/.-]\d{1,4}),?\s+(\d{1,2}:\d{2}(?::\d{2})?\s?(?:AM|PM|am|pm))\]?\s(.*)$/;
+-  for(const line of lines){
+-    const m=line.match(re);
+-    if(m){
+-      if(cur) out.push(cur);
+-      const datePart=m[1].replace(/[.-]/g,'/'), timePart=m[2].toUpperCase().replace(/\s+/g,' ').trim();
+-      let dt=null;
+-      const parts=datePart.split('/').map(Number);
+-      if(parts[0]>31) dt=new Date(parts[0],parts[1]-1,parts[2]);
+-      else if(parts[2]>31) dt=new Date(parts[2],parts[0]-1,parts[1]);
+-      else { let y=parts[2]; if(y<100)y+=2000; dt=new Date(y,parts[0]-1,parts[1]); }
+-      const iso=!isNaN(dt)?`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`:datePart;
+-      let rest=m[3], sender='System', body=rest;
+-      // WhatsApp system messages don't have a sender colon; keep them as system entries.
+-      const colon=rest.indexOf(': ');
+-      if(colon>0){sender=rest.slice(0,colon);body=rest.slice(colon+2);}
+-      let time=timePart.replace(/:\d{2}\s/,' '); // remove seconds when present
+-      cur={date:iso,time,sender,text:body};
+-    } else if(cur) cur.text += '\n'+line;
+-  }
+-  if(cur)out.push(cur);
+-  return out;
+-}
+-function prettyDate(iso, options={weekday:'long',month:'long',day:'numeric',year:'numeric'}) {
+- const [y,m,d]=iso.split('-').map(Number);
+- return new Date(y,m-1,d).toLocaleDateString(undefined,options);
+-}
+-function groupDays() {
+- const map=new Map();
+- for(const m of messages){if(!map.has(m.date))map.set(m.date,[]);map.get(m.date).push(m);}
+- days=[...map.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([date,items])=>({date,items}));
+-}
+-function toast(s){const el=$('toast');el.textContent=s;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2600);}
+-function key(date){return 'little-archive-note:'+date;}
+-function isBookmarked(m,i){try{return localStorage.getItem('little-archive-bookmark:'+m.date+':'+m.time+':'+m.sender+':'+m.text.slice(0,45))==='1'}catch{return false}}
+-function bookmarkKey(m){return 'little-archive-bookmark:'+m.date+':'+m.time+':'+m.sender+':'+m.text.slice(0,45)}
+-function renderChapters(){
+- $('dayCount').textContent=`· ${days.length}`;
+- const filtered=days.filter(d=>!searchTerm||d.items.some(m=>(m.text+' '+m.sender).toLowerCase().includes(searchTerm)));
+- $('chapters').innerHTML=filtered.map(d=>{
+- const dt=new Date(...d.date.split('-').map((n,i)=>i===1?Number(n)-1:Number(n)));
+- return `<button class="chapter ${d.date===activeDate?'active':''}" data-date="${d.date}"><span class="cal"><b>${dt.getDate()}</b>${dt.toLocaleDateString(undefined,{month:'short'})}</span><span class="cinfo"><strong>${escapeHTML(prettyDate(d.date,{weekday:'short',month:'short',day:'numeric'}))}</strong><small>${d.items.length} messages</small></span>${d.date===activeDate?'<span class="dot"></span>':''}</button>`;
+- }).join('');
+- $('chapters').querySelectorAll('[data-date]').forEach(b=>b.addEventListener('click',()=>{activeDate=b.dataset.date;render();}));
+-}
+-function render(){
+- renderChapters();
+- const day=days.find(d=>d.date===activeDate);
+- if(!day){const emptyTitle=messages.length?'No matching messages':'Your story starts here';const emptyText=messages.length?'Try a different search term or clear your search.':'Import your own WhatsApp chat ZIP or chat TXT using the button on the left. Your messages will appear here as daily chapters.';$('content').innerHTML=`<div class="empty"><h3>${emptyTitle}</h3><p>${emptyText}</p><p style="margin-top:18px;font-size:11px">Choose <strong>Import another chat</strong> to get started.</p></div>`;return;}
+- const index=days.findIndex(d=>d.date===activeDate);
+- const shown=day.items.map((m,i)=>({...m,originalIndex:i})).filter(m=>!searchTerm||(m.text+' '+m.sender).toLowerCase().includes(searchTerm));
+- const n=day.items.length;
+- let body=`<header class="chapter-head"><div class="eyebrow">Chapter ${String(index+1).padStart(2,'0')} · ${prettyDate(activeDate,{month:'long',year:'numeric'})}</div><h2>${escapeHTML(prettyDate(activeDate))}</h2><div class="subtitle">${n} messages <span></span>${new Set(day.items.map(m=>m.sender).filter(s=>s!=='System')).size} participants <span></span>${searchTerm?`${shown.length} matches`: 'In the order they happened'}</div><div class="chapter-nav"><button class="navbtn" id="prev" ${index===0?'disabled':''}>← Previous day</button><button class="navbtn" id="next" ${index===days.length-1?'disabled':''}>Next day →</button></div></header>`;
+- if(!shown.length) body+='<div class="empty"><p>No messages on this day match your search.</p></div>';
+- else {
+- body+='<div class="messages">';
+- for(const m of shown){
+-   if(m.sender==='System'){
+-     body+=`<div class="system">${escapeHTML(m.text)}</div>`;continue;
+-   }
+-   const mine=/^(You|Me)$/i.test(m.sender);
+-   const saved=isBookmarked(m,m.originalIndex);
+-   body+=`<article class="msg ${mine?'mine':''}"><div class="sender">${escapeHTML(m.sender)}</div><div class="bubble">${escapeHTML(m.text)}</div><div class="msgfoot"><button class="bookmark ${saved?'saved':''}" title="${saved?'Remove bookmark':'Bookmark message'}" data-bookmark="${m.originalIndex}">${saved?'★':'☆'}</button><span>${escapeHTML(m.time)}</span></div></article>`;
+- }
+- body+='</div>';
+- }
+- body+=`<section class="notes"><label for="dayNote">A note to yourself</label><p>Private reflections for this day, saved only in this browser.</p><textarea id="dayNote" placeholder="What do you want to remember about this day?"></textarea><div class="note-status" id="noteStatus">Saved locally on this device</div></section>`;
+- $('content').innerHTML=body;
+- $('prev')?.addEventListener('click',()=>{activeDate=days[index-1].date;render();window.scrollTo(0,0)});
+- $('next')?.addEventListener('click',()=>{activeDate=days[index+1].date;render();window.scrollTo(0,0)});
+- $('content').querySelectorAll('[data-bookmark]').forEach(b=>b.addEventListener('click',()=>{
+-   const m=day.items[Number(b.dataset.bookmark)],k=bookmarkKey(m);
+-   try{if(localStorage.getItem(k)==='1'){localStorage.removeItem(k);toast('Bookmark removed');}else{localStorage.setItem(k,'1');toast('Message bookmarked');}render();}
+-   catch{toast('Browser storage is unavailable');}
+- }));
+- const note=$('dayNote');
+- try{note.value=localStorage.getItem(key(activeDate))||'';}catch{}
+- note.addEventListener('input',()=>{try{localStorage.setItem(key(activeDate),note.value);$('noteStatus').textContent='Saved just now';}catch{$('noteStatus').textContent='Could not save note in this browser';}});
+-}
+-function loadMessages(newMessages,name){
+- if(!newMessages.length){toast('No messages found in that file. Try the WhatsApp chat.txt export.');return;}
+- messages=newMessages;groupDays();activeDate=days[0]?.date;searchTerm='';$('search').value='';render();toast(`Imported ${messages.length.toLocaleString()} messages from ${name}`);
+-}
+-$('search').addEventListener('input',e=>{searchTerm=e.target.value.trim().toLowerCase();renderChapters();const d=days.find(d=>d.date===activeDate);if(searchTerm&&d&&!d.items.some(m=>(m.text+' '+m.sender).toLowerCase().includes(searchTerm))){const first=days.find(d=>d.items.some(m=>(m.text+' '+m.sender).toLowerCase().includes(searchTerm)));if(first)activeDate=first.date;}render();});
+-$('clearSearch').addEventListener('click',()=>{$('search').value='';searchTerm='';render();});
+-$('fileInput').addEventListener('change',async e=>{
+- const file=e.target.files[0];if(!file)return;
+- try{
+-  if(file.name.toLowerCase().endsWith('.txt')){loadMessages(parseWhatsApp(await file.text()),file.name);}
+-  else if(file.name.toLowerCase().endsWith('.zip')){
+-   if(!window.JSZip){toast('ZIP support needs an internet connection to load its helper. Try extracting chat.txt and importing it.');return;}
+-   const zip=await JSZip.loadAsync(file);
+-   const entries=Object.values(zip.files).filter(f=>!f.dir&&/\.(txt|md)$/i.test(f.name));
+-   if(!entries.length){toast('Could not find a .txt or .md chat export inside this ZIP.');return;}
+-   const preferred=entries.find(f=>/chat\.txt$/i.test(f.name))||entries.find(f=>/chat\.md$/i.test(f.name))||entries[0];
+-   let text=await preferred.async('string');
+-   if(preferred.name.toLowerCase().endsWith('.md')) {
+-    // Markdown export: parse date headings and sender/time lines, preserving body text.
+-    const lines=text.split(/\r?\n/),out=[];let date='',cur=null;
+-    const heading=/^##\s+([A-Za-z]+\s+\d{1,2},\s+\d{4})/;
+-    const row=/^\[(\d{1,2}:\d{2}\s?[APMapm]{2})\]\s+(?:\*\*(.+?):\*\*\s*)?(.*)$/;
+-    for(const line of lines){const h=line.match(heading);if(h){if(cur)out.push(cur);cur=null;date=new Date(h[1]).toISOString().slice(0,10);continue;}
+-     const r=line.match(row);if(r){if(cur)out.push(cur);cur={date,time:r[1],sender:r[2]||'System',text:r[3]||''};}
+-     else if(cur&&line.trim()&&!/^---+$/.test(line)&&!/^>\s/.test(line))cur.text+=(cur.text?'\n':'')+line.replace(/^\s*/,'').replace(/\*\*/g,'').replace(/^>\s?/,'').replace(/^_\s*|\s*_$/g,'');
+-    }if(cur)out.push(cur);loadMessages(out,preferred.name);
+-   } else loadMessages(parseWhatsApp(text),preferred.name);
+-  }else toast('Please choose a WhatsApp ZIP or TXT export.');
+- }catch(err){console.error(err);toast('Could not read that file. Check that it is a WhatsApp export ZIP.');}
+- e.target.value='';
+-});
+-groupDays();activeDate=days[0]?.date;render();
+-</script>
++<script src="assets/js/app.js" defer></script>
+ </body></html>
+\ No newline at end of file
+-- 
+2.47.3
+

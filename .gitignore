@@ -1,0 +1,16 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor settings
+.vscode/
+.idea/
+
+# Local exports and personal data
+*.zip
+*.txt
+!README.txt
+chat.*
+exports/
+private/
